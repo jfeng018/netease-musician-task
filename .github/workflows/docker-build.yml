@@ -3,6 +3,9 @@ name: Build and Push to Docker Hub
 on:
   push:
     branches: [ master ]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
 
 jobs:
   build:
@@ -10,6 +13,14 @@ jobs:
     steps:
       - name: 拉取代码
         uses: actions/checkout@v4
+
+      # 设置 QEMU（用于多架构构建）
+      - name: 设置 QEMU
+        uses: docker/setup-qemu-action@v3
+
+      # 设置 Docker Buildx（支持多架构）
+      - name: 设置 Docker Buildx
+        uses: docker/setup-buildx-action@v3
 
       # 登录阿里云 ACR
       - name: 登录阿里云 ACR
@@ -31,15 +42,18 @@ jobs:
         id: vars
         run: echo "tag=$(date +'%Y%m%d-%H%M%S')" >> $GITHUB_OUTPUT
 
-      # 构建 + 同时推送到两个平台
-      - name: 构建并推送镜像
+      # 构建多架构镜像 + 同时推送到两个平台
+      - name: 构建并推送多架构镜像
         uses: docker/build-push-action@v5
         with:
           context: .
+          platforms: linux/amd64,linux/arm64
           push: true
           tags: |
             registry.cn-hangzhou.aliyuncs.com/xinghehy/netease-musician-task:${{ steps.vars.outputs.tag }}
             registry.cn-hangzhou.aliyuncs.com/xinghehy/netease-musician-task:latest
-            
+
             xinghehy/netease-musician-task:${{ steps.vars.outputs.tag }}
             xinghehy/netease-musician-task:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

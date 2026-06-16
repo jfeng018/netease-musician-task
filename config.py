@@ -115,3 +115,21 @@ EXECUTION_INTERVAL_DAYS = int(os.getenv('EXECUTION_INTERVAL_DAYS', '3'))  # 执�
 # 企业微信自定义机器人 Webhook 机器人的 key（不填则不发送）
 WECOM_WEBHOOK_KEY = os.getenv('WECOM_WEBHOOK_KEY', '').strip()
 
+# ========== 自定义 Webhook 通知 ==========
+# 自定义 Webhook 完整地址；填写后优先推送到这里，未填写才推送企业微信。
+CUSTOM_WEBHOOK_URL = os.getenv('CUSTOM_WEBHOOK_URL', '').strip()
+# 自定义 Webhook 请求方法，默认 POST；通常不用修改。
+CUSTOM_WEBHOOK_METHOD = os.getenv('CUSTOM_WEBHOOK_METHOD', 'POST').strip().upper() or 'POST'
+# 自定义请求头，支持 JSON 对象或用英文分号分隔的 "Header: value" 列表。
+CUSTOM_WEBHOOK_HEADERS = os.getenv('CUSTOM_WEBHOOK_HEADERS', '').strip()
+# 自定义请求 Body 模板，支持 JSON 格式字符串，使用 ${title} 和 ${content} 作为占位符自动替换。
+# 例如：{"title":"${title}","content":"${content}"}
+# 留空则使用默认 payload（包含 event/title/content/timestamp 等字段）。
+CUSTOM_WEBHOOK_BODY = os.getenv('CUSTOM_WEBHOOK_BODY', '').strip()
+
+# ========== Cookie 过期提醒 ==========
+# Cookie 写入 Redis 后的有效天数。
+COOKIE_EXPIRE_DAYS = int(os.getenv('COOKIE_EXPIRE_DAYS', '7'))
+# Cookie 到期前多少天发送提醒。
+COOKIE_NOTIFY_BEFORE_DAYS = int(os.getenv('COOKIE_NOTIFY_BEFORE_DAYS', '1'))
+
